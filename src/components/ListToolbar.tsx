@@ -38,6 +38,8 @@ interface ListToolbarProps {
   onSignOut: () => void;
   soundEnabled?: boolean;
   onToggleSound?: () => void;
+  recentScansEnabled?: boolean;
+  onToggleRecentScans?: () => void;
 }
 
 export const ListToolbar: React.FC<ListToolbarProps> = ({
@@ -77,6 +79,8 @@ export const ListToolbar: React.FC<ListToolbarProps> = ({
   onSignOut,
   soundEnabled = true,
   onToggleSound,
+  recentScansEnabled = true,
+  onToggleRecentScans,
 }) => {
   const [openMenu, setOpenMenu] = useState<'date' | 'bulk' | 'settings' | 'account' | null>(null);
   const toolbarRef = useRef<HTMLElement | null>(null);
@@ -672,6 +676,39 @@ export const ListToolbar: React.FC<ListToolbarProps> = ({
                       }`}
                     >
                       {soundEnabled ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+                )}
+
+                {onToggleRecentScans && (
+                  <button
+                    id="recent-scans-toggle-menu-btn"
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      onToggleRecentScans();
+                    }}
+                    className="w-full text-left px-3 py-2 text-body-sm text-ink hover:bg-surface-2 flex items-center justify-between gap-2"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span
+                        className={`material-symbols-outlined text-base ${
+                          recentScansEnabled ? 'text-primary' : 'text-ink-2'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        history
+                      </span>
+                      <span>Recent Scans</span>
+                    </span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded font-mono text-[11px] font-semibold ${
+                        recentScansEnabled
+                          ? 'bg-accent text-on-accent'
+                          : 'bg-surface-2 text-ink-2 border border-line'
+                      }`}
+                    >
+                      {recentScansEnabled ? 'ON' : 'OFF'}
                     </span>
                   </button>
                 )}

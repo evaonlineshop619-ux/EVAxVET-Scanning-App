@@ -361,6 +361,13 @@ export default function App() {
       return true;
     }
   });
+  const [recentScansEnabled, setRecentScansEnabled] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('evaxvet-recent-scans-enabled') !== 'false';
+    } catch {
+      return true;
+    }
+  });
   const [orderModalState, setOrderModalState] = useState<{
     isOpen: boolean;
     mode: 'create' | 'edit';
@@ -409,6 +416,8 @@ export default function App() {
   recentScansRef.current = recentScans;
   const soundEnabledRef = useRef<boolean>(soundEnabled);
   soundEnabledRef.current = soundEnabled;
+  const recentScansEnabledRef = useRef<boolean>(recentScansEnabled);
+  recentScansEnabledRef.current = recentScansEnabled;
 
   const preAuthDataRef = useRef<{
     excelSources: ExcelSourceFile[];
@@ -477,6 +486,10 @@ export default function App() {
       if (typeof saved.soundEnabled === 'boolean') {
         soundEnabledRef.current = saved.soundEnabled;
         setSoundEnabled(saved.soundEnabled);
+      }
+      if (typeof saved.recentScansEnabled === 'boolean') {
+        recentScansEnabledRef.current = saved.recentScansEnabled;
+        setRecentScansEnabled(saved.recentScansEnabled);
       }
     });
     return () => {
@@ -1157,6 +1170,19 @@ export default function App() {
     showToast(next ? 'Notification sound turned ON.' : 'Notification sound muted.');
   }, [showToast]);
 
+  const handleToggleRecentScans = useCallback(() => {
+    const next = !recentScansEnabledRef.current;
+    recentScansEnabledRef.current = next;
+    setRecentScansEnabled(next);
+    try {
+      window.localStorage.setItem('evaxvet-recent-scans-enabled', String(next));
+    } catch {
+      // Ignore storage restrictions
+    }
+    void savePersistedKey('recentScansEnabled', next);
+    showToast(next ? 'Recent Scans turned ON.' : 'Recent Scans turned OFF.');
+  }, [showToast]);
+
   const allSourceOrders = useMemo(
     () => excelSources.flatMap((s) => s.records),
     [excelSources]
@@ -1780,7 +1806,7 @@ export default function App() {
       }
     }
 
-    if (newScanEntries.length > 0) {
+    if (recentScansEnabledRef.current && newScanEntries.length > 0) {
       const nextRecentScans = [
         ...newScanEntries.reverse(),
         ...recentScansRef.current,
@@ -3285,6 +3311,8 @@ export default function App() {
         onSignOut={handleSignOut}
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
+        recentScansEnabled={recentScansEnabled}
+        onToggleRecentScans={handleToggleRecentScans}
       />
 
       {/* 1. Stat Tiles */}
@@ -3384,11 +3412,13 @@ export default function App() {
           }}
         />
 
-        <RecentScansPanel
-          entries={recentScans}
-          onSelectEntry={handleSelectRecentScan}
-          onClearLog={handleClearRecentScans}
-        />
+        {recentScansEnabled && (
+          <RecentScansPanel
+            entries={recentScans}
+            onSelectEntry={handleSelectRecentScan}
+            onClearLog={handleClearRecentScans}
+          />
+        )}
       </div>
 
       {/* Modals */}

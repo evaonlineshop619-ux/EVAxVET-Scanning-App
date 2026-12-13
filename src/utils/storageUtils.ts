@@ -19,6 +19,7 @@ export interface PersistedDashboardState {
   sheetSyncConfig?: SheetSyncConfig;
   recentScans?: ScanLogEntry[];
   soundEnabled?: boolean;
+  recentScansEnabled?: boolean;
 }
 
 export type PersistedKey = keyof PersistedDashboardState;
@@ -57,6 +58,7 @@ export async function loadPersistedState(): Promise<PersistedDashboardState> {
         'sheetSyncConfig',
         'recentScans',
         'soundEnabled',
+        'recentScansEnabled',
       ];
       const result: PersistedDashboardState = {};
 
